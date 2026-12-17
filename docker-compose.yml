@@ -1,0 +1,34 @@
+services:
+  attacker:
+    build: ./attacker
+    cap_add: [NET_ADMIN, NET_RAW]
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+
+  victim:
+    build: ./victim
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.20
+
+  victim2:
+    build: ./victim
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.21
+
+  detector:
+    build: ./detector
+    network_mode: "service:victim"
+    cap_add: [NET_ADMIN, NET_RAW]
+    volumes:
+      - ./detector:/app
+    depends_on: [victim]
+
+networks:
+  labnet:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
